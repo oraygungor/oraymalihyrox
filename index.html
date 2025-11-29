@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hyrox Pro Ghent - Strategy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --bg-color: #000000;
+            --card-bg: #111111;
+            --card-border: #333333;
+            --hyrox-yellow: #FFFF00; /* Neon Hyrox Yellow */
+            --white: #FFFFFF;
+            --mali-color: #FFFF00; /* Mali = Sarı */
+            --oray-color: #FFFFFF; /* Oray = Beyaz */
+            --text-grey: #888888;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--white);
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, .stat-value {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* --- Header --- */
+        header {
+            background: linear-gradient(180deg, #222 0%, #000 100%);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid var(--hyrox-yellow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: var(--white);
+            letter-spacing: 1px;
+        }
+
+        header span {
+            color: var(--hyrox-yellow);
+        }
+
+        .team-legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .legend-tag {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        /* --- Main Content --- */
+        .container {
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            padding-bottom: 80px;
+        }
+
+        /* --- Cards --- */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .card-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-grey);
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* --- Play Button --- */
+        .play-btn {
+            background: transparent;
+            border: 1px solid var(--hyrox-yellow);
+            color: var(--hyrox-yellow);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+
+        .play-btn:active {
+            background: var(--hyrox-yellow);
+            color: #000;
+            transform: scale(0.95);
+        }
+
+        /* --- 1. Ski Erg Visual --- */
+        .ski-bar {
+            display: flex;
+            height: 30px;
+            width: 100%;
+            border: 1px solid #333;
+        }
+        .ski-segment {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #000;
+            border-right: 1px solid #000;
+        }
+
+        /* --- 2. Sled Push Visual --- */
+        .sled-lane {
+            position: relative;
+            height: 60px;
+            background: #222;
+            border-top: 2px dashed #444;
+            border-bottom: 2px dashed #444;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .sled-obj {
+            width: 60px;
+            height: 40px;
+            background: var(--mali-color);
+            position: absolute;
+            top: 10px;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            box-shadow: 0 0 10px rgba(255, 255, 0, 0.2);
+            z-index: 2;
+        }
+
+        .push-micro-markers {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+        }
+        .micro-mark {
+            border-right: 1px solid #444;
+            height: 10px;
+            margin-top: auto;
+        }
+        .micro-label {
+            position: absolute;
+            bottom: 2px;
+            font-size: 0.6rem;
+            color: #555;
+            width: 33%;
+            text-align: center;
+        }
+
+        /* --- 3. Sled Pull Visual --- */
+        .pull-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 50px;
+            margin-top: 10px;
+            position: relative;
+            background: #1a1a1a;
+            border-radius: 4px;
+            padding: 0 10px;
+            overflow: hidden; /* Important for clean look */
+        }
+        .pull-rope-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #555;
+            z-index: 0;
+        }
+        .pull-person {
+            z-index: 2;
+            font-size: 2rem;
+            position: absolute;
+            transition: all 0.3s;
+        }
+        .pull-sled-box {
+            width: 40px;
+            height: 30px;
+            background: #333;
+            border: 1px solid #666;
+            z-index: 1;
+            display: grid;
+            place-items: center;
+            font-size: 0.7rem;
+            position: absolute;
+            color: #000;
+            font-weight: bold;
+            transition: left 0.5s ease-out, right 0.5s ease-out;
+        }
+        
+        /* --- 4. BBJ Visual --- */
+        .bbj-track {
+            height: 50px;
+            background: #222;
+            border-bottom: 2px solid #555;
+            position: relative;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        .bbj-jumper {
+            width: 30px;
+            height: 30px;
+            background: var(--mali-color);
+            border-radius: 50%;
+            position: absolute;
+            bottom: 5px;
+            left: 0;
+            display: grid;
+            place-items: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #000;
+            box-shadow: 0 0 5px rgba(255,255,255,0.5);
+        }
+        .jump-arc {
+            animation: jump 0.6s ease-in-out;
+        }
+        @keyframes jump {
+            0% { bottom: 5px; transform: scale(1,1); }
+            50% { bottom: 35px; transform: scale(0.9, 1.1); }
+            100% { bottom: 5px; transform: scale(1,1); }
+        }
+
+        /* --- 5. Row Visual --- */
+        .row-wrapper {
+            margin-top: 10px;
+        }
+        .row-timeline {
+            display: flex;
+            height: 40px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .row-seg {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        /* --- 6. Farmers Carry Visual --- */
+        .farmers-track {
+            height: 50px;
+            background: #222;
+            border-bottom: 2px solid #555;
+            position: relative;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        .farmer-icon {
+            position: absolute;
+            bottom: 5px;
+            left: 0;
+            font-size: 1.8rem;
+            transition: left 0.5s linear, opacity 0.3s;
+        }
+        .farmer-weight {
+            font-size: 1.2rem;
+        }
+
+        /* --- 7. Walking Lunge Visual --- */
+        .lunge-track-container {
+            margin-top: 15px;
+            background: #222;
+            height: 60px; /* Daha yükseklik */
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+        .lunge-walker {
+            position: absolute;
+            left: 0;
+            top: 5px;
+            font-size: 1.8rem;
+            transition: left 0.5s linear; /* Smooth linear movement */
+            color: var(--mali-color);
+            z-index: 1;
+            line-height: 1;
+        }
+        .lunge-rest-icon {
+            display: none;
+            position: absolute;
+            bottom: 5px; /* Walker'ın altında */
+            font-size: 1.2rem;
+            z-index: 2;
+            animation: pulse 0.5s infinite alternate;
+        }
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.2); }
+        }
+        
+        .lunge-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            background: #1a1a1a;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .lunge-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #aaa;
+            flex: 1;
+        }
+        .lunge-step strong {
+            display: block;
+            font-size: 1.2rem;
+            margin-bottom: 2px;
+            color: #fff;
+        }
+        .lunge-arrow {
+            color: var(--hyrox-yellow);
+            font-size: 1.2rem;
+            margin: 0 5px;
+        }
+        .lunge-highlight {
+            border: 1px solid var(--hyrox-yellow);
+            padding: 5px;
+            border-radius: 4px;
+            background: rgba(255, 255, 0, 0.1);
+        }
+
+        /* --- 8. Wall Ball Visual --- */
+        .wb-sets {
+            display: flex;
+            gap: 4px;
+            margin-top: 10px;
+        }
+        .wb-block {
+            height: 45px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #000;
+            border-radius: 2px;
+        }
+        .wb-count { font-size: 0.9rem; }
+        .wb-name { font-size: 0.6rem; text-transform: uppercase; }
+
+        /* Status Text */
+        .status-text {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            text-align: right;
+            font-family: 'Oswald', sans-serif;
+            color: var(--hyrox-yellow);
+            min-height: 20px;
+        }
+        
+        .note-highlight {
+            color: var(--hyrox-yellow);
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-top: 5px;
+            display: block;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>HYROX PRO <br><span>GHENT</span></h1>
+        <div class="team-legend">
+            <div class="legend-tag">
+                <div class="dot" style="background: var(--mali-color);"></div> MALI
+            </div>
+            <div class="legend-tag">
+                <div class="dot" style="background: var(--oray-color);"></div> ORAY
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- 1. SKIERG -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">1. SKIERG</h2>
+                    <span class="card-subtitle">1000m Total • 200m Değişim</span>
+                </div>
+            </div>
+            <div class="ski-bar">
+                <div class="ski-segment" style="background: var(--mali-color);">200</div>
+                <div class="ski-segment" style="background: var(--oray-color);">200</div>
+                <div class="ski-segment" style="background: var(--mali-color);">200</div>
+                <div class="ski-segment" style="background: var(--oray-color);">200</div>
+                <div class="ski-segment" style="background: var(--mali-color);">200</div>
+            </div>
+            <span class="note-highlight">⚡ Transition çok kolay! Sık sık değiş, enerji sakla.</span>
+            <p style="font-size: 0.8rem; color: #666; margin-top: 2px;">*İlk MALI başlar.</p>
+        </div>
+
+        <!-- 2. SLED PUSH -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">2. Sled Push</h2>
+                    <span class="card-subtitle">50m Total (4 x 12.5m)</span>
+                </div>
+                <button class="play-btn" onclick="playSledPush()">PLAY</button>
+            </div>
+            
+            <div style="font-size: 0.75rem; color: #ccc; margin-bottom: 5px;">
+                Strateji: Her 12.5m'yi 3'e bölerek değiş (4m-4m-4.5m).
+            </div>
+
+            <div class="sled-lane">
+                <div class="push-micro-markers">
+                    <div class="micro-mark" style="width: 33%;"></div>
+                    <div class="micro-label" style="left:0;">4m</div>
+                    <div class="micro-mark" style="width: 33%;"></div>
+                    <div class="micro-label" style="left:33%;">4m</div>
+                    <div class="micro-mark" style="width: 34%;"></div>
+                    <div class="micro-label" style="left:66%;">4.5m</div>
+                </div>
+                <div id="sledObj" class="sled-obj">MALI</div>
+            </div>
+            <div id="sledStatus" class="status-text">Hazır</div>
+        </div>
+
+        <!-- 3. SLED PULL -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">3. Sled Pull</h2>
+                    <span class="card-subtitle">50m Total • 4 Çekişte Bir Değişim</span>
+                </div>
+                <button class="play-btn" onclick="playSledPull()">PLAY</button>
+            </div>
+
+            <div class="pull-container">
+                <div class="pull-sled-box" id="pullBox" style="background: var(--mali-color);">SLED</div>
+                <div class="pull-rope-line"></div>
+                <div class="pull-person" id="pullerIcon">🦍</div>
+            </div>
+            <div id="pullStatus" class="status-text">MALI (🦍) Başlıyor</div>
+        </div>
+
+        <!-- 4. BURPEE BROAD JUMP -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">4. BBJ</h2>
+                    <span class="card-subtitle">80m • 5 Rep / Değişim</span>
+                </div>
+                <button class="play-btn" onclick="playBBJ()">PLAY</button>
+            </div>
+            
+            <span class="note-highlight">⚠️ Transition Kolay. Çekilen YANA çıkıp ARKAYA baksın.</span>
+            <span style="font-size:0.75rem; color:#aaa;">*İsteyen 5'ten fazla yapabilir.</span>
+
+            <div class="bbj-track">
+                <div id="jumper" class="bbj-jumper">M</div>
+            </div>
+            <div id="bbjStatus" class="status-text">Hazır</div>
+        </div>
+
+        <!-- 5. ROW -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">5. Row</h2>
+                    <span class="card-subtitle">1000m • Boy Avantajı (Mali)</span>
+                </div>
+            </div>
+            <div class="row-wrapper">
+                <div class="row-timeline">
+                    <div class="row-seg" style="width: 35%; background: var(--mali-color);">350m</div>
+                    <div class="row-seg" style="width: 40%; background: var(--oray-color);">400m</div>
+                    <div class="row-seg" style="width: 25%; background: var(--mali-color);">250m</div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#666; margin-top:5px;">
+                    <span>MALI (Start)</span>
+                    <span>ORAY (Uzun Split)</span>
+                    <span>MALI (Finish)</span>
+                </div>
+                <p style="font-size: 0.8rem; color: #aaa; margin-top: 10px; border-top: 1px solid #333; padding-top:5px;">
+                    *Mali uzun olduğu için toplamda daha fazla (600m) yapar. Oray tek parça en uzun spliti (400m) alarak destekler.
+                </p>
+            </div>
+        </div>
+
+        <!-- 6. FARMERS CARRY -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">6. Farmers Carry</h2>
+                    <span class="card-subtitle">200m Total • Kettlebells</span>
+                </div>
+                <button class="play-btn" onclick="playFarmers()">PLAY</button>
+            </div>
+            
+            <span class="note-highlight">🛑 Yorulan yere bıraksın, yana açılsın, diğeri kapsın.</span>
+
+            <div class="farmers-track">
+                <div id="farmerIcon" class="farmer-icon" style="color: var(--mali-color);">
+                    🏃<span class="farmer-weight">👜</span>
+                </div>
+            </div>
+            <div id="farmerStatus" class="status-text">Hazır</div>
+        </div>
+
+        <!-- 7. WALKING LUNGES -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">7. WALKING LUNGES</h2>
+                    <span class="card-subtitle">30kg Sandbag • İletişim Protokolü</span>
+                </div>
+                <button class="play-btn" onclick="playLunges()">PLAY</button>
+            </div>
+            
+            <div class="lunge-track-container">
+                <div id="lungeWalker" class="lunge-walker">🏋️</div>
+                <div id="lungeRest" class="lunge-rest-icon" style="color: red;">⚠️</div>
+            </div>
+            <div id="lungeStatus" class="status-text" style="color: #aaa;">Protokolü izle...</div>
+
+            <!-- Protocol Flow -->
+            <div class="lunge-flow">
+                <div class="lunge-step">
+                    <strong>🛑</strong>
+                    <span>YORULDUN</span>
+                </div>
+                <div class="lunge-arrow">➜</div>
+                <div class="lunge-step lunge-highlight">
+                    <strong>👀</strong>
+                    <span style="color:#fff;">DUR, ARKANA BAK</span>
+                </div>
+                <div class="lunge-arrow">➜</div>
+                <div class="lunge-step">
+                    <strong>🏋️</strong>
+                    <span>DEĞİŞİM</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. WALL BALLS -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">8. Wall Balls</h2>
+                    <span class="card-subtitle">15-20-20-20-15-10 (100 Reps Total)</span>
+                </div>
+            </div>
+            <div class="wb-sets">
+                <div class="wb-block" style="width:15%; background:var(--mali-color);">
+                    <span class="wb-count">15</span><span class="wb-name">M</span>
+                </div>
+                <div class="wb-block" style="width:20%; background:var(--oray-color);">
+                    <span class="wb-count">20</span><span class="wb-name">O</span>
+                </div>
+                <div class="wb-block" style="width:20%; background:var(--mali-color);">
+                    <span class="wb-count">20</span><span class="wb-name">M</span>
+                </div>
+                <div class="wb-block" style="width:20%; background:var(--oray-color);">
+                    <span class="wb-count">20</span><span class="wb-name">O</span>
+                </div>
+                <div class="wb-block" style="width:15%; background:var(--mali-color);">
+                    <span class="wb-count">15</span><span class="wb-name">M</span>
+                </div>
+                <div class="wb-block" style="width:10%; background:var(--oray-color);">
+                    <span class="wb-count">10</span><span class="wb-name">O</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // SLED PUSH LOGIC
+        let isPushing = false;
+        function playSledPush() {
+            if(isPushing) return;
+            isPushing = true;
+            
+            const sled = document.getElementById('sledObj');
+            const status = document.getElementById('sledStatus');
+            const laneWidth = sled.parentElement.offsetWidth - 60; 
+            
+            let currentLap = 1;
+
+            function runLapSequence() {
+                if(currentLap > 4) {
+                    isPushing = false;
+                    status.innerText = "Simülasyon Bitti!";
+                    return;
+                }
+
+                const isForward = (currentLap % 2 !== 0); 
+                const startX = isForward ? 0 : laneWidth;
+                const endX = isForward ? laneWidth : 0;
+                const directionText = isForward ? "İLERİ" : "GERİ";
+                
+                const pushers = isForward 
+                    ? ['MALI', 'ORAY', 'MALI'] 
+                    : ['ORAY', 'MALI', 'ORAY'];
+
+                status.innerText = `TUR ${currentLap}: ${directionText} Yönü Başlıyor...`;
+                
+                sled.style.transition = 'none';
+                sled.style.left = startX + 'px';
+                void sled.offsetWidth; 
+
+                function getPos(pct) {
+                    return isForward ? (pct * laneWidth) : (laneWidth - (pct * laneWidth));
+                }
+
+                setTimeout(() => {
+                    sled.style.transition = 'left 0.6s ease-in-out';
+                    sled.style.left = getPos(0.33) + 'px';
+                    updateSledVisual(pushers[0]);
+                    status.innerText = `${pushers[0]} İtiyor (4m)`;
+                }, 100);
+
+                setTimeout(() => {
+                    sled.style.left = getPos(0.66) + 'px';
+                    updateSledVisual(pushers[1]);
+                    status.innerText = `${pushers[1]} İtiyor (4m) - Değişim!`;
+                }, 1000);
+
+                setTimeout(() => {
+                    sled.style.left = getPos(1.0) + 'px';
+                    updateSledVisual(pushers[2]);
+                    status.innerText = `${pushers[2]} Bitiriyor (4.5m) - Tur Sonu!`;
+                }, 2000);
+
+                setTimeout(() => {
+                    currentLap++;
+                    runLapSequence();
+                }, 3000);
+            }
+
+            function updateSledVisual(user) {
+                sled.style.background = user === 'MALI' ? 'var(--mali-color)' : 'var(--oray-color)';
+                sled.innerText = user;
+                status.style.color = user === 'MALI' ? 'var(--hyrox-yellow)' : 'var(--white)';
+            }
+            
+            runLapSequence();
+        }
+
+        // SLED PULL LOGIC (FIXED: ALTERNATING DIRECTIONS)
+        let isPulling = false;
+        function playSledPull() {
+            if(isPulling) return;
+            isPulling = true;
+
+            const pullBox = document.getElementById('pullBox');
+            const status = document.getElementById('pullStatus');
+            const icon = document.getElementById('pullerIcon');
+            const containerWidth = pullBox.parentElement.offsetWidth - 80;
+
+            let lapCount = 1;
+            
+            function runPullLap() {
+                if(lapCount > 4) {
+                    isPulling = false;
+                    status.innerText = "Simülasyon Bitti!";
+                    return;
+                }
+
+                // Lap 1: Left to Right (Puller on Right)
+                // Lap 2: Right to Left (Puller on Left)
+                const isForward = (lapCount % 2 !== 0); 
+                const directionText = isForward ? "SOL > SAĞ" : "SAĞ > SOL";
+                
+                // Set positions
+                // IF Fwd: Person right, Sled left. Move sled left->right
+                // IF Back: Person left, Sled right. Move sled right->left
+                
+                if(isForward) {
+                    icon.style.right = '10px';
+                    icon.style.left = 'auto';
+                    pullBox.style.left = '0px';
+                    pullBox.style.right = 'auto';
+                } else {
+                    icon.style.left = '10px';
+                    icon.style.right = 'auto';
+                    pullBox.style.right = '0px'; // Visual start
+                    pullBox.style.left = 'auto'; // Reset this to avoid conflict
+                }
+                
+                // Need to use absolute pixels for animation to be consistent or just use left/right props
+                // Let's use left property relative to container for everything to be simpler
+                // FWD: left 0 -> containerWidth
+                // BACK: left containerWidth -> 0
+                
+                pullBox.style.transition = 'none';
+                let startPos = isForward ? 0 : containerWidth;
+                let endPos = isForward ? containerWidth : 0;
+                
+                pullBox.style.left = startPos + 'px';
+                pullBox.style.right = 'auto'; // clear right
+                
+                // Force Reflow
+                void pullBox.offsetWidth;
+
+                // Who is pulling?
+                let currentUser = 'MALI';
+                let currentAnimal = '🦍';
+                let pullCount = 0;
+                let pullsNeeded = 12; // 3 big pulls for demo
+                
+                // We simulate the pulls
+                let currentPos = startPos;
+                let step = (endPos - startPos) / pullsNeeded;
+                
+                let pullInterval = setInterval(() => {
+                    if(pullCount >= pullsNeeded) {
+                        clearInterval(pullInterval);
+                        status.innerText = `TUR ${lapCount} Bitti! Diğer tarafa koş...`;
+                        status.style.color = "#ff3333";
+                        
+                        setTimeout(() => {
+                            lapCount++;
+                            runPullLap();
+                        }, 1500);
+                        return;
+                    }
+                    
+                    pullCount++;
+                    // Switch logic every 4
+                    if(pullCount % 4 === 1 && pullCount > 1) {
+                         currentUser = (currentUser === 'MALI') ? 'ORAY' : 'MALI';
+                         currentAnimal = (currentUser === 'MALI') ? '🦍' : '🦁';
+                         // Visual pop
+                         icon.style.transform = "scale(0.5)";
+                         setTimeout(()=> icon.style.transform = "scale(1)", 200);
+                    }
+                    
+                    // Initial set
+                    if(pullCount === 1) {
+                        currentUser = 'MALI'; currentAnimal = '🦍';
+                    }
+
+                    // Move
+                    currentPos += step;
+                    pullBox.style.transition = 'left 0.3s ease-out';
+                    pullBox.style.left = currentPos + 'px';
+                    
+                    // Update Text
+                    let color = currentUser === 'MALI' ? 'var(--mali-color)' : 'var(--oray-color)';
+                    pullBox.style.background = color;
+                    icon.innerText = currentAnimal;
+                    status.innerText = `${currentUser} Çekiyor (${pullCount}/12) - ${directionText}`;
+                    status.style.color = color === 'var(--mali-color)' ? 'var(--hyrox-yellow)' : 'var(--white)';
+                    
+                }, 500);
+            }
+
+            runPullLap();
+        }
+
+        // BBJ LOGIC
+        let isJumping = false;
+        function playBBJ() {
+            if(isJumping) return;
+            isJumping = true;
+
+            const jumper = document.getElementById('jumper');
+            const status = document.getElementById('bbjStatus');
+            const trackWidth = jumper.parentElement.offsetWidth - 30;
+
+            let totalJumps = 20; 
+            let currentJump = 0;
+            let currentUser = 'MALI';
+            let jumpsInSet = 0;
+
+            jumper.style.left = '0px';
+
+            function doJump() {
+                if(currentJump >= totalJumps) {
+                    isJumping = false;
+                    status.innerText = "BİTTİ!";
+                    return;
+                }
+
+                currentJump++;
+                jumpsInSet++;
+
+                if(jumpsInSet > 5) {
+                    currentUser = currentUser === 'MALI' ? 'ORAY' : 'MALI';
+                    jumpsInSet = 1;
+                    status.innerText = "DEĞİŞİM! Yana açıl, arkana bak.";
+                } else {
+                    status.innerText = `${currentUser} Zıplıyor (${jumpsInSet}/5)`;
+                }
+
+                let color = currentUser === 'MALI' ? 'var(--mali-color)' : 'var(--oray-color)';
+                jumper.style.background = color;
+                jumper.innerText = currentUser === 'MALI' ? 'M' : 'O';
+                status.style.color = color === 'var(--mali-color)' ? 'var(--hyrox-yellow)' : 'var(--white)';
+
+                let step = trackWidth / totalJumps;
+                jumper.style.left = (currentJump * step) + 'px';
+                
+                jumper.classList.remove('jump-arc');
+                void jumper.offsetWidth; 
+                jumper.classList.add('jump-arc');
+
+                setTimeout(doJump, 700);
+            }
+
+            doJump();
+        }
+
+        // FARMERS CARRY LOGIC
+        let isFarming = false;
+        function playFarmers() {
+            if(isFarming) return;
+            isFarming = true;
+
+            const icon = document.getElementById('farmerIcon');
+            const status = document.getElementById('farmerStatus');
+            const trackWidth = icon.parentElement.offsetWidth - 40;
+            const btn = document.querySelector('.play-btn[onclick="playFarmers()"]');
+            
+            btn.innerText = "ÇALIŞIYOR";
+            
+            let currentUser = 'MALI';
+            
+            function runCycle() {
+                if(!isFarming) return;
+                
+                // 1. Walk (0 to 50%)
+                icon.style.transition = 'none';
+                icon.style.left = '0px';
+                icon.style.opacity = '1';
+                icon.style.color = currentUser === 'MALI' ? 'var(--mali-color)' : 'var(--oray-color)';
+                status.innerText = `${currentUser} Taşıyor...`;
+                status.style.color = "#fff";
+
+                setTimeout(() => {
+                    icon.style.transition = 'left 1.5s linear';
+                    icon.style.left = (trackWidth * 0.5) + 'px';
+                    
+                    setTimeout(() => {
+                        // 2. Drop and Step Aside
+                        status.innerText = "YORULDU -> YERE BIRAK -> YANA AÇIL";
+                        status.style.color = "#FF0000";
+                        icon.style.opacity = '0.3'; // Faded out
+
+                        setTimeout(() => {
+                            // 3. Switch User
+                            currentUser = currentUser === 'MALI' ? 'ORAY' : 'MALI';
+                            icon.style.color = currentUser === 'MALI' ? 'var(--mali-color)' : 'var(--oray-color)';
+                            icon.style.opacity = '1';
+                            status.innerText = `${currentUser} KAPTI! DEVAM EDİYOR!`;
+                            status.style.color = "var(--hyrox-yellow)";
+
+                            setTimeout(() => {
+                                // 4. Finish segment
+                                icon.style.left = trackWidth + 'px';
+                                
+                                setTimeout(() => {
+                                    // Loop
+                                    runCycle();
+                                }, 1500);
+                            }, 500);
+                        }, 1000);
+                    }, 1500);
+                }, 100);
+            }
+            
+            runCycle();
+        }
+
+        // WALKING LUNGES LOGIC (FIXED & IMPROVED)
+        let isLunging = false;
+        function playLunges() {
+            if(isLunging) return;
+            isLunging = true;
+            
+            const walker = document.getElementById('lungeWalker');
+            const restIcon = document.getElementById('lungeRest');
+            const status = document.getElementById('lungeStatus');
+            const trackWidth = walker.parentElement.offsetWidth - 30;
+            const btn = document.querySelector('.play-btn[onclick="playLunges()"]');
+            
+            btn.innerText = "ÇALIŞIYOR";
+            
+            let currentUser = 'MALI';
+            
+            function runCycle() {
+                // Reset State at Start of Cycle (Endless Loop feel)
+                restIcon.style.display = 'none'; 
+                walker.style.transition = 'none';
+                walker.style.left = '0px';
+                walker.innerText = "🏋️"; // Always Weightlifter
+                
+                let color = currentUser === 'MALI' ? 'var(--mali-color)' : 'var(--oray-color)';
+                walker.style.color = color;
+                
+                status.innerText = `${currentUser} Yürüyor...`;
+                status.style.color = "#fff";
+                
+                void walker.offsetWidth;
+
+                // 1. Walk to Middle
+                setTimeout(() => {
+                    walker.style.transition = 'left 1.5s linear';
+                    walker.style.left = (trackWidth * 0.45) + 'px'; 
+
+                    setTimeout(() => {
+                        // 2. Stop & Warn
+                        status.innerText = `YORULDU! (Kırmızı Alarm)`;
+                        status.style.color = "#ff3333";
+                        
+                        // Change color to red but keep icon
+                        walker.style.color = "#ff3333";
+                        walker.innerText = "🏋️"; 
+                        
+                        // Show warning below walker
+                        restIcon.style.display = 'block';
+                        restIcon.style.left = (trackWidth * 0.45) + 'px';
+
+                        setTimeout(() => {
+                            // 3. Look Back
+                            status.innerText = `DURDU, ARKASINA BAKIYOR...`;
+                            walker.innerText = "👀";
+                            
+                            setTimeout(() => {
+                                // 4. Switch
+                                currentUser = currentUser === 'MALI' ? 'ORAY' : 'MALI';
+                                let nextColor = currentUser === 'MALI' ? 'var(--mali-color)' : 'var(--oray-color)';
+                                
+                                status.innerText = `DEĞİŞİM! ${currentUser} ALIYOR!`;
+                                status.style.color = "var(--hyrox-yellow)";
+                                
+                                // Back to weightlifter, new color
+                                walker.innerText = "🏋️";
+                                walker.style.color = nextColor;
+                                
+                                // Hide warning
+                                restIcon.style.display = 'none'; 
+                                
+                                setTimeout(() => {
+                                    // 5. Walk Off Screen (Infinite feel)
+                                    walker.style.transition = 'left 1.0s linear';
+                                    walker.style.left = trackWidth + 'px';
+                                    
+                                    setTimeout(() => {
+                                        // Loop
+                                        runCycle();
+                                    }, 1000);
+                                }, 800);
+                            }, 1000);
+                        }, 1200);
+                    }, 1500);
+                }, 100);
+            }
+            
+            runCycle();
+        }
+
+    </script>
+</body>
+</html>
